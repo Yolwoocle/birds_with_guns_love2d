@@ -30,7 +30,7 @@ function set_lang(lang)
     __current_lang = languages[__current_lang_name]
 end
 
-function tr_text(id)
+function tr_key(id)
     local txt = __current_lang[id]
     if txt then
         return txt--.."xxx" 
@@ -44,7 +44,7 @@ function tr_text(id)
     return nil
 end
 
-function _parse_text(text)
+function tr_text(text)
     text = text
         :gsub("{lbrace}", "\1")
         :gsub("{rbrace}", "\2")
@@ -53,11 +53,12 @@ function _parse_text(text)
         if utf8.len(key) > 0 and utf8.sub(key, 1, 1) == ":" then
             return __get_key_display_string(utf8.sub(key, 2, -1))
         end
-        return tr_text(key)
+        return tr_key(key)
     end)
 
     text = text
         :gsub("\1", "{")
         :gsub("\2", "}")
+
     return text
 end

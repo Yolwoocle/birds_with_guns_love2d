@@ -129,7 +129,7 @@ end
 function get_text_width(text, font)
 	local text = text or ' '
 	local font = font or love.graphics.getFont()
-	return font:getWidth(_parse_text(text))
+	return font:getWidth(tr_text(text))
 end
 
 function get_widest_string_size(strings, font)
@@ -142,5 +142,5 @@ end
 
 function get_text_height(text, font)
 	local font = font or love.graphics.getFont()
-	return font:getHeight(_parse_text(text))
+	return font:getHeight(tr_text(text))
 end

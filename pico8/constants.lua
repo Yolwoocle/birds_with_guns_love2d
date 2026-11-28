@@ -44,6 +44,8 @@ DEFAULT_BTN_MAP = {
     [11] = {"Kq"},
 }
 
+MAX_BTN_MAP_ENTRY_SIZE = 4
+
 INPUT_STATE_OFF = 0
 INPUT_STATE_PRESSING = 1 
 INPUT_STATE_ON = 2
@@ -240,8 +242,8 @@ KEY_TO_DISPLAY_STRING = {
 	["Mmouse10"] = "[mb10]",
 	["Mmouse11"] = "[mb11]",
 	["Mmouse12"] = "[mb12]",
-	["Mwheelup"] = "[wheel⬆]",
-	["Mwheeldown"] = "[wheel⬇]",
+	["Mwheelup"] = "[mw⬆]",
+	["Mwheeldown"] = "[mw⬇]",
 
 	["Cunknown"] = "(¿¿)",
 	["Ca_XB"] = "(a)",

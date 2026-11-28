@@ -105,7 +105,7 @@ end
 
 
 function pico8._update60()
-	--azertyuiop
+	--azertyuiop REMOVEME
 	if love.keyboard.isDown("t") then
 		for _,p in pairs(players) do
 			p.life = 0
@@ -816,7 +816,7 @@ function draw_player_ui(p)
 
 	-- controls	
 	if wagon_n == 0 and menu == "game" then
-		s = _parse_text("⬆️⬅️⬇️➡️{action_move} ❎{action_shoot} 🅾️{action_weapon}")
+		s = tr_text("⬆️⬅️⬇️➡️{action_move} ❎{action_shoot} 🅾️{action_weapon}")
 		local txtw = get_text_width(s)
 		rectfill(0, 124 - get_lang_metadata().text_height, txtw + 2, 128, 1)
 		print_(s, 1, 120, 7)
@@ -2241,7 +2241,7 @@ function draw_main_menu(m)
 
 	-- buttons
 	local sel = m.buttons[m.sel]
-	local name = tr_text(sel.displayname) or sel.name
+	local name = tr_key(sel.displayname) or sel.name
 	rectfill(
 		2, 
 		102 + oy - get_lang_metadata().text_height - 2,
@@ -2430,7 +2430,7 @@ function update_drops()
 
 					do_ptc = true
 					col = 6
-					txt = tr_text(d.q.displayname)
+					txt = tr_key(d.q.displayname)
 
 					player.gunls[player.gunn], d.q = d.q, player.gunls[player.gunn]
 					update_gun(player)
@@ -2631,7 +2631,7 @@ function draw_death_menu(m)
 	for k, v in pairs(stats) do
 		if i < m.nstats then
 			text_y = i * 8 + 1 / t + 40 + sin(t + .3) * 3
-			oprint(tr_text("stat_"..k) or k, camx + 35, text_y)
+			oprint(tr_key("stat_"..k) or k, camx + 35, text_y)
 			oprint(v, camx + 80, text_y, 13)
 		end
 		i = i + 1

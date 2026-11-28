@@ -117,21 +117,23 @@ function __reset_menus()
         end
     end
 
-    local function controls_labeller(label, button_code, player_n)
+    local function controls_labeller(label, button_code)
         return function()
             local map = __btn_map[button_code]
             local btns = ""
             for i=1, #(map or {}) do
                 btns = btns.."{:"..map[i].."}"
             end
-            return label .. ": ".. btns 
+
+            local text = label .. ": ".. btns
+            return text
         end
     end
 
-    local function controls_setter(button_code, player_n)
+    local function controls_setter(button_code)
         return on_click_callback(function()
             print("STARTSTANDBY")
-            __start_input_standby(button_code, player_n)
+            __start_input_standby(button_code)
         end)
     end
 
@@ -239,33 +241,35 @@ function __reset_menus()
     end))
     
     -- Controls keyboard P1 (player index 0)
-    menuitem({"controls_k_p1", 1}, "{menu_back}", on_click_callback(function()
-        __menu_back()
-    end))
-    menuitem({"controls_k_p1", 2}, 
-        controls_labeller("{action_left}", BTN_LEFT, 0), 
-        controls_setter(BTN_LEFT, 0)
-    )
-    menuitem({"controls_k_p1", 3},  
-        controls_labeller("{action_right}", BTN_RIGHT, 0), 
-        controls_setter(BTN_RIGHT, 0)
-    )
-    menuitem({"controls_k_p1", 4},  
-        controls_labeller("{action_up}", BTN_UP, 0), 
-        controls_setter(BTN_UP, 0)
-    )
-    menuitem({"controls_k_p1", 5},  
-        controls_labeller("{action_down}", BTN_DOWN, 0), 
-        controls_setter(BTN_DOWN, 0)
-    )
-    menuitem({"controls_k_p1", 6},  
-        controls_labeller("{action_shoot}", BTN_X, 0), 
-        controls_setter(BTN_X, 0)
-    )
-    menuitem({"controls_k_p1", 7},  
-        controls_labeller("{action_weapon}", BTN_O, 0), 
-        controls_setter(BTN_O, 0)
-    )
+    for n=1, 2 do
+        menuitem({"controls_k_p"..tostring(n), 1}, "{menu_back}", on_click_callback(function()
+            __menu_back()
+        end))
+        menuitem({"controls_k_p"..tostring(n), 2}, 
+            controls_labeller("{action_left}", BTN_LEFT + 6*(n-1)), 
+            controls_setter(BTN_LEFT + 6*(n-1))
+        )
+        menuitem({"controls_k_p"..tostring(n), 3},  
+            controls_labeller("{action_right}", BTN_RIGHT + 6*(n-1)), 
+            controls_setter(BTN_RIGHT + 6*(n-1))
+        )
+        menuitem({"controls_k_p"..tostring(n), 4},  
+            controls_labeller("{action_up}", BTN_UP + 6*(n-1)), 
+            controls_setter(BTN_UP + 6*(n-1))
+        )
+        menuitem({"controls_k_p"..tostring(n), 5},  
+            controls_labeller("{action_down}", BTN_DOWN + 6*(n-1)), 
+            controls_setter(BTN_DOWN + 6*(n-1))
+        )
+        menuitem({"controls_k_p"..tostring(n), 6},  
+            controls_labeller("{action_shoot}", BTN_X + 6*(n-1)), 
+            controls_setter(BTN_X + 6*(n-1))
+        )
+        menuitem({"controls_k_p"..tostring(n), 7},  
+            controls_labeller("{action_weapon}", BTN_O + 6*(n-1)), 
+            controls_setter(BTN_O + 6*(n-1))
+        )
+    end 
 end
 
 local function _click_item()
@@ -308,7 +312,7 @@ function _update_menus(dt)
     if __current_menu then
         for item in all(__current_menu.items) do
             item.label = item.label_func() or ""
-            local w = get_text_width(_parse_text(item.label), __font) + 18
+            local w = get_text_width(tr_text(item.label), __font) + 18
             __current_menu_width = max(__current_menu_width, w)
         end
     end

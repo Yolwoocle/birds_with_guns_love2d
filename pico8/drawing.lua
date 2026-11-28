@@ -189,7 +189,7 @@ function print_(_str, _x, _y, col)
     end
     love.graphics.setFont(__font)
     __shader_pico8_draw:send("transparencyEnabled", false)
-    love.graphics.print(_parse_text(_str), flr(x0), flr(y0))
+    love.graphics.print(tr_text(_str), flr(x0), flr(y0))
     __shader_pico8_draw:send("transparencyEnabled", true)
 end
 

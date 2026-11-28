@@ -748,7 +748,7 @@ function draw_player_ui(p)
 		--         	]]
 		-- 		end
 
-		s = _parse_text("⬆️⬅️⬇️➡️{action_move} ❎{action_shoot} 🅾️{action_change_weapon}")
+		s = tr_text("⬆️⬅️⬇️➡️{action_move} ❎{action_shoot} 🅾️{action_change_weapon}")
 		local txtw = get_text_width(s)
 		rectfill(0, 118, txtw + 2, 127, 1)
 		print_(s, 1, 120, 7)
@@ -817,7 +817,7 @@ function make_gun(args, fire)
 	--todo:not have 3000 args
 	local gun = {
 		name = name_,
-		displayname = tr_text("gun_"..name_) or "",
+		displayname = tr_key("gun_"..name_) or "",
 		spr = sprr,
 		spd = spd,
 		oa = oa, --offset angle in [0,1[
@@ -2053,7 +2053,7 @@ function make_main_menu()
 			sh = 2,
 
 			name = names[i],
-			displayname = tr_text("bird_"..names[i]),
+			displayname = tr_key("bird_"..names[i]),
 			active = false,
 		})
 	end
@@ -2076,7 +2076,7 @@ function make_main_menu()
 			sh = 1,
 
 			name = name,
-			displayname = tr_text("menu_main_"..name) or "",
+			displayname = tr_key("menu_main_"..name) or "",
 			active = false,
 		}
 	end
@@ -2541,7 +2541,7 @@ function draw_death_menu(m)
 	for k, v in pairs(stats) do
 		if i < m.nstats then
 			text_y = i * 8 + 1 / t + 40 + sin(t + .3) * 3
-			oprint(tr_text("stat_"..k) or k, camx + 35, text_y)
+			oprint(tr_key("stat_"..k) or k, camx + 35, text_y)
 			oprint(v, camx + 80, text_y, 13)
 		end
 		i = i + 1

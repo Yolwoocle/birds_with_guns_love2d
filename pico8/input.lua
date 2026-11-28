@@ -205,6 +205,8 @@ function __on_standby_key_pressed(key)
     if found then
         table.remove(__btn_map[__standby_button_code], index)
     else
-        table.insert(__btn_map[__standby_button_code], key)
+        if #__btn_map[__standby_button_code] < MAX_BTN_MAP_ENTRY_SIZE then
+            table.insert(__btn_map[__standby_button_code], key)
+        end
     end
 end
