@@ -1,4 +1,5 @@
 Needed
+- sliders usable with mouse 
 - export the sounds multiple times to create variation (esp. noisy sounds) 
 - music flags (looping, etc)
 - gamepad support
@@ -10,9 +11,9 @@ Needed
 - to fix: weird texture bleed with bug enemies
 - to fix: wide font broken w non-english characters 
 - to fix: pinball font broken 
-- cyrillic?
 
 Nice to have
+- cyrillic?
 - screenshotting
 - capturing GIFs 
 - local co-op

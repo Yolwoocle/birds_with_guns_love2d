@@ -14,6 +14,11 @@ function OptionsManager:init()
         sound_on = true,
 		volume = 1.0,
 		fullscreen = false,
+
+		p1_lstick = 1, -- 1 = move, 2 = aim, 3 = nothing
+		p1_rstick = 1, -- 1 = move, 2 = aim, 3 = nothing
+		p2_lstick = 1, -- 1 = move, 2 = aim, 3 = nothing
+		p2_rstick = 1, -- 1 = move, 2 = aim, 3 = nothing
 	}
 	self.setters = {
 		language = function(value)

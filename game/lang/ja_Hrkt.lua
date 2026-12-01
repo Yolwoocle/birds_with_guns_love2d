@@ -28,6 +28,7 @@ return {
     menu_language = "け゛んこ゛",
     menu_controls = "そうさ",
     menu_quit = "しゅうりょう",
+    menu_quit_confirm = "しゅうりょう",
 
     menu_sound = "おんせい",
     menu_volume = "おんりょう",

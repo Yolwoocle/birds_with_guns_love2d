@@ -23,10 +23,17 @@ return {
     menu_input_mode = "mode:",
     menu_input_mode_keyboard = "keyboard",
     menu_input_mode_mouse_keys = "mouse+keys",
+    menu_input_mode_split_keyboard = "split keyboard",
     menu_input_mode_gamepad = "gamepad",
+
+    input_left_stick = "left stick",
+    input_right_stick = "right stick",
 
     menu_on = "on",
     menu_off = "off",
+
+    menu_solo = "solo",
+    menu_coop = "2p co-op",
 
     menu_continue = "continue",
     menu_restart = "restart",
@@ -34,6 +41,7 @@ return {
     menu_language = "language",
     menu_controls = "controls",
     menu_quit = "quit",
+    menu_quit_confirm = "really quit",
 
     menu_sound = "sound",
     menu_volume = "volume",
@@ -41,6 +49,8 @@ return {
 
     menu_main = "title screen",
     menu_main_random = "random",
+
+    menu_press_button = "press button",
 
     menu_retry = "retry",
     menu_play_again = "play again",

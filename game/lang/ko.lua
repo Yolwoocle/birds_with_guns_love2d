@@ -34,6 +34,7 @@ return {
     menu_language = "언어",
     menu_controls = "조작",
     menu_quit = "나가기",
+    menu_quit_confirm = "나가기",
 
     menu_sound = "소리",
     menu_volume = "음량",

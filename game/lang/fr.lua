@@ -27,6 +27,7 @@ return {
     menu_language = "langue",
     menu_controls = "contrôles",
     menu_quit = "quitter",
+    menu_quit_confirm = "quitter vraiment",
 
     menu_sound = "son",
     menu_volume = "volume",

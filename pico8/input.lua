@@ -147,6 +147,17 @@ function __is_btn_down(btn_id)
             if love.keyboard.isScancodeDown(key_code) then
                 return true
             end
+        elseif key_type == "M" then
+            local mouse_button = tonum(sub(key_code, 6, -1))
+            if love.mouse.isDown(mouse_button) then
+                return true
+            end
+        elseif key_type == "C" then
+            for _, joystick in ipairs(love.joystick.getJoysticks()) do
+                if joystick:isGamepad() and joystick:isGamepadDown(key_code) then
+                    return true
+                end
+            end
         end
     end
     return false
@@ -177,16 +188,25 @@ end
 
 --- When in standby mode, the engine will not update button states and wait until any valid key is pressed.
 --- This is useful for input remapping screens.
-function __start_input_standby(button_code)
+function __start_input_standby(button_code, inputtype)
     __standby_button_code = button_code
+    __standby_input_type = inputtype
 
     __is_in_input_standby = true 
 end
 
 function __on_keypressed(key, scancode, isrepeat)
-    if __is_in_input_standby then
+    if __is_in_input_standby and __standby_input_type == "K" then
         if __is_valid_key("K" .. scancode) then
             __on_standby_key_pressed("K" .. scancode)
+        end
+    end
+end
+
+function __on_gamepadpressed(joystick, button)
+    if __is_in_input_standby and __standby_input_type == "K" then
+        if __is_valid_key("C" .. scancode) then
+            __on_standby_key_pressed("C" .. scancode)
         end
     end
 end

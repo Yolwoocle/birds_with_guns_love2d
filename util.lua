@@ -75,3 +75,11 @@ function concatsep(tab, sep)
 	end
 	return s
 end
+
+function lerp(a, b, t)
+	if t == 1 then
+		return b 
+	else 
+		return a + (b - a) * t
+	end
+end

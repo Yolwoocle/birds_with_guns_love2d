@@ -297,6 +297,10 @@ function pico8.keypressed(key, scancode, isrepeat)
     __on_keypressed(key, scancode, isrepeat)
 end
 
+function pico8.gamepadpressed(joystick, button)
+    __on_gamepadpressed(joystick, button)
+end
+
 -- CALLBACKS
 
 function pico8._init()

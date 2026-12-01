@@ -1,3 +1,4 @@
+-- THIS IS THE ORIGINAL GAME SOURCE CODE (almost?) - DO NOT TOUCH
 local pic8 = require "pico8"
 
 -- pico-8 cartridge // http://www.pico-8.com

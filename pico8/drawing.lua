@@ -14,6 +14,8 @@ require "pico8.math"
     [x] circfill
 ]]
 
+TEXT_Y_PRINT_OFFSET = 4
+
 function _init_pinball_font(font_height_ratio)
     local img = love.graphics.newImage("pico8/assets/pico8_font.png")
     local img_data = love.graphics.readbackTexture(img)
@@ -173,7 +175,7 @@ function print_(_str, _x, _y, col)
     _str = tostring(_str)
     local px = flr(_x)
     local x0 = px
-    local y0 = flr(_y) - 4
+    local y0 = flr(_y) - TEXT_Y_PRINT_OFFSET
 
     if col then
         __current_color = col

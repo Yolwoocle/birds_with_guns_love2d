@@ -19,6 +19,11 @@ function _init_menus()
     __current_menu_width = _menu_width
 
     __current_selection_index = 1
+
+    __last_mx = -1
+    __last_my = -1
+
+    __menu_mouse_enabled = true
 end
 
 function _new_menu(params)
@@ -51,7 +56,12 @@ function _new_menu_item(label, callback, params)
         label = label_str,
         label_func = label_func,
         callback = callback,
-        init = params.init or function() return label end,
+        init = params.init or label_func,
+
+        x = 0,
+        y = 0,
+        w = 0,
+        h = 0
     }
     item.permanent = param(params.permanent, false)
 
@@ -59,7 +69,8 @@ function _new_menu_item(label, callback, params)
 end
 
 function __menu_back()
-    if #__menu_stack == 0 then
+    if #__menu_stack <= 1 then
+        _unpause()
         return
     end
     local menu = table.remove(__menu_stack)
@@ -117,12 +128,19 @@ function __reset_menus()
         end
     end
 
-    local function controls_labeller(label, button_code)
+    local function controls_labeller(label, button_code, keytype)
         return function()
             local map = __btn_map[button_code]
             local btns = ""
             for i=1, #(map or {}) do
-                btns = btns.."{:"..map[i].."}"
+                local mapkeytype = sub(map[i], 1, 1)
+                if mapkeytype == keytype then
+                    btns = btns.."{:"..map[i].."}"
+                end
+            end
+
+            if __is_in_input_standby and button_code == __standby_button_code then
+                btns = "[{menu_press_button}]"
             end
 
             local text = label .. ": ".. btns
@@ -130,10 +148,10 @@ function __reset_menus()
         end
     end
 
-    local function controls_setter(button_code)
+    local function controls_setter(button_code, inputtype)
         return on_click_callback(function()
             print("STARTSTANDBY")
-            __start_input_standby(button_code)
+            __start_input_standby(button_code, inputtype)
         end)
     end
 
@@ -147,6 +165,7 @@ function __reset_menus()
         controls_k_p2 = _new_menu(),
         controls_c_p1 = _new_menu(),
         controls_c_p2 = _new_menu(),
+        choose_coop = _new_menu(),
     }
 
     -- Pause
@@ -162,12 +181,15 @@ function __reset_menus()
     menuitem(4, "{menu_quit}", on_click_callback(function()
         _set_menu("quit_confirm")
     end))
+    menuitem(5, "{menu_quit}", on_click_callback(function()
+        _set_menu("choose_coop")
+    end))
 
     -- Quit confirm
     menuitem({"quit_confirm", 1}, "{menu_back}", on_click_callback(function()
         __menu_back()
     end))
-    menuitem({"quit_confirm", 2}, "{menu_quit}", on_click_callback(function()
+    menuitem({"quit_confirm", 2}, "{menu_quit_confirm}", on_click_callback(function()
         quit()
     end))
 
@@ -240,36 +262,96 @@ function __reset_menus()
         _set_menu("controls_c_p2")
     end))
     
-    -- Controls keyboard P1 (player index 0)
+    -- Controls keyboard P1
     for n=1, 2 do
         menuitem({"controls_k_p"..tostring(n), 1}, "{menu_back}", on_click_callback(function()
             __menu_back()
         end))
         menuitem({"controls_k_p"..tostring(n), 2}, 
-            controls_labeller("{action_left}", BTN_LEFT + 6*(n-1)), 
-            controls_setter(BTN_LEFT + 6*(n-1))
+            controls_labeller("{action_left}", BTN_LEFT + 6*(n-1), "K"), 
+            controls_setter(BTN_LEFT + 6*(n-1), "K")
         )
         menuitem({"controls_k_p"..tostring(n), 3},  
-            controls_labeller("{action_right}", BTN_RIGHT + 6*(n-1)), 
-            controls_setter(BTN_RIGHT + 6*(n-1))
+            controls_labeller("{action_right}", BTN_RIGHT + 6*(n-1), "K"), 
+            controls_setter(BTN_RIGHT + 6*(n-1), "K")
         )
         menuitem({"controls_k_p"..tostring(n), 4},  
-            controls_labeller("{action_up}", BTN_UP + 6*(n-1)), 
-            controls_setter(BTN_UP + 6*(n-1))
+            controls_labeller("{action_up}", BTN_UP + 6*(n-1), "K"), 
+            controls_setter(BTN_UP + 6*(n-1), "K")
         )
         menuitem({"controls_k_p"..tostring(n), 5},  
-            controls_labeller("{action_down}", BTN_DOWN + 6*(n-1)), 
-            controls_setter(BTN_DOWN + 6*(n-1))
+            controls_labeller("{action_down}", BTN_DOWN + 6*(n-1), "K"), 
+            controls_setter(BTN_DOWN + 6*(n-1), "K")
         )
         menuitem({"controls_k_p"..tostring(n), 6},  
-            controls_labeller("{action_shoot}", BTN_X + 6*(n-1)), 
-            controls_setter(BTN_X + 6*(n-1))
+            controls_labeller("{action_shoot}", BTN_X + 6*(n-1), "K"), 
+            controls_setter(BTN_X + 6*(n-1), "K")
         )
         menuitem({"controls_k_p"..tostring(n), 7},  
-            controls_labeller("{action_weapon}", BTN_O + 6*(n-1)), 
-            controls_setter(BTN_O + 6*(n-1))
+            controls_labeller("{action_weapon}", BTN_O + 6*(n-1), "K"), 
+            controls_setter(BTN_O + 6*(n-1), "K")
         )
     end 
+    
+    -- Controls controller 
+    for n=1, 2 do
+        menuitem({"controls_c_p"..tostring(n), 1}, "{menu_back}", on_click_callback(function()
+            __menu_back()
+        end))
+
+        -- TODO [[
+            menuitem({"controls_c_p"..tostring(n), 2}, 
+            toggle_labeller("{input_left_stick}", ""), 
+            toggle_setter(BTN_LEFT + 6*(n-1), "C")
+        )
+        menuitem({"controls_c_p"..tostring(n), 3}, 
+            toggle_labeller("{input_right_stick}", BTN_LEFT + 6*(n-1), "C"), 
+            toggle_setter(BTN_LEFT + 6*(n-1), "C")
+        )
+        --]]
+
+        menuitem({"controls_c_p"..tostring(n), 4}, 
+            controls_labeller("{action_left}", BTN_LEFT + 6*(n-1), "C"), 
+            controls_setter(BTN_LEFT + 6*(n-1), "C")
+        )
+        menuitem({"controls_c_p"..tostring(n), 5},  
+            controls_labeller("{action_right}", BTN_RIGHT + 6*(n-1), "C"), 
+            controls_setter(BTN_RIGHT + 6*(n-1), "C")
+        )
+        menuitem({"controls_c_p"..tostring(n), 6},  
+            controls_labeller("{action_up}", BTN_UP + 6*(n-1), "C"), 
+            controls_setter(BTN_UP + 6*(n-1), "C")
+        )
+        menuitem({"controls_c_p"..tostring(n), 7},  
+            controls_labeller("{action_down}", BTN_DOWN + 6*(n-1), "C"), 
+            controls_setter(BTN_DOWN + 6*(n-1), "C")
+        )
+        menuitem({"controls_c_p"..tostring(n), 8},  
+            controls_labeller("{action_shoot}", BTN_X + 6*(n-1), "C"), 
+            controls_setter(BTN_X + 6*(n-1), "C")
+        )
+        menuitem({"controls_c_p"..tostring(n), 9},  
+            controls_labeller("{action_weapon}", BTN_O + 6*(n-1), "C"), 
+            controls_setter(BTN_O + 6*(n-1), "C")
+        )
+    end 
+    
+    -- Choose co-op
+    menuitem({ "choose_coop", 1 }, "{menu_back}", on_click_callback(function()
+        __menu_back()
+    end))
+    menuitem({"choose_coop", 2}, "{menu_input_mode_split_keyboard}", on_click_callback(function()
+        __menu_back()
+        -- _set_menu("")
+    end))
+    menuitem({"choose_coop", 3}, "p1 {menu_input_mode_keyboard} + p2 {menu_input_mode_gamepad}", on_click_callback(function()
+        __menu_back()
+        -- _set_menu("")
+    end))
+    menuitem({"choose_coop", 4}, "p1 {menu_input_mode_gamepad} + p2 {menu_input_mode_gamepad}", on_click_callback(function()
+        __menu_back()
+        -- _set_menu("")
+    end))
 end
 
 local function _click_item()
@@ -295,29 +377,6 @@ local function _click_item()
     click_func(bitfield)
 end
 
-function _update_menus(dt)
-    if __current_menu then
-        if btnp(BTN_UP) then
-            __current_selection_index = mod1(__current_selection_index - 1, #__current_menu.items)
-        elseif btnp(BTN_DOWN) then
-            __current_selection_index = mod1(__current_selection_index + 1, #__current_menu.items)
-        elseif btnp(BTN_O) or btnp(BTN_X) or btnp(BTN_LEFT) or btnp(BTN_RIGHT) then
-            if __current_menu.items[__current_selection_index] then
-                _click_item()
-            end
-        end
-    end
-
-    __current_menu_width = _menu_width
-    if __current_menu then
-        for item in all(__current_menu.items) do
-            item.label = item.label_func() or ""
-            local w = get_text_width(tr_text(item.label), __font) + 18
-            __current_menu_width = max(__current_menu_width, w)
-        end
-    end
-end
-
 local function _get_menu_line_spacing()
     if __current_menu and __current_menu.override_line_spacing then
         return __current_menu.override_line_spacing
@@ -340,10 +399,86 @@ local function _get_menu_height()
     return h + 2 * _menu_padding
 end
 
+local function _update_item_pos()
+    local x0 = (__width - __current_menu_width) / 2
+    local h = _get_menu_height()
+    local y0 = flr(__height / 2 - h / 2)
+    local y = y0 + _menu_padding + 1
+    
+    local itemw = __current_menu_width
+    local itemh = BASE_TEXT_HEIGHT + _get_menu_line_spacing()
+    for i = 1, #__current_menu.items do
+        local item = __current_menu.items[i]
+        local str = item.label
+        -- local selected = (__current_selection_index == i)
+
+        item.x = x0
+        item.y = y
+        item.w = __current_menu_width
+        item.h = itemh
+
+        item.sel_ax = item.x
+        item.sel_ay = item.y-TEXT_Y_PRINT_OFFSET/2
+        item.sel_bx = item.x + item.w
+        item.sel_by = item.y-TEXT_Y_PRINT_OFFSET/2+ item.h
+
+        y = y + itemh
+    end
+end
+
+function _update_menu_mouse(dt)
+    local mx, my = stat(32), stat(33)
+    if __is_in_input_standby then
+        return
+    end
+
+    if mx ~= __last_mx or my ~= __last_my then
+        for i=1, #__current_menu.items do
+            local item = __current_menu.items[i]
+            if item.sel_ax and item.sel_ax <= mx and mx < item.sel_bx and item.sel_ay <= my and my < item.sel_by then
+                __current_selection_index = i
+            end
+        end    
+    end
+
+    __last_mx = mx
+    __last_my = my
+end
+
+function _update_menus(dt)
+    if __current_menu then
+        if __menu_mouse_enabled then
+            _update_menu_mouse(dt)
+        end
+
+        if btnp(BTN_UP) then
+            __current_selection_index = mod1(__current_selection_index - 1, #__current_menu.items)
+        elseif btnp(BTN_DOWN) then
+            __current_selection_index = mod1(__current_selection_index + 1, #__current_menu.items)
+        elseif btnp(BTN_O) or btnp(BTN_X) or btnp(BTN_LEFT) or btnp(BTN_RIGHT) then
+            if __current_menu.items[__current_selection_index] then
+                _click_item()
+            end
+        end
+    end
+    
+    __current_menu_width = _menu_width
+    if __current_menu then
+        for item in all(__current_menu.items) do
+            item.label = item.label_func() or ""
+            local w = get_text_width(tr_text(item.label), __font) + 18
+            __current_menu_width = max(__current_menu_width, w)
+        end
+    end
+    
+end
+
 function _draw_menus()
     if not __paused or not __current_menu then
         return
     end
+    
+    _update_item_pos()
 
     local x0 = (__width - __current_menu_width) / 2
 
@@ -354,15 +489,23 @@ function _draw_menus()
     rect(x0 + 1, y0 + 1, __width - x0 - 2, y0 + h - 2, 7)
 
     local y = y0 + _menu_padding + 1
+
+    local itemh = BASE_TEXT_HEIGHT + _get_menu_line_spacing()
+    -- for i = 1, #__current_menu.items do
+    --     -- Debug
+    --     local item = __current_menu.items[i]
+    --     rect(item.sel_ax, item.sel_ay, item.sel_bx-1, item.sel_by-1, 8 + i%2) 
+    -- end
     for i = 1, #__current_menu.items do
-        local str = __current_menu.items[i].label
+        local item = __current_menu.items[i]
+        local str = item.label
         local selected = (__current_selection_index == i)
 
         if selected then
-            print_("▶", x0 + 4 + (selected and 1 or 0), y, 7)
+            print_("▶", item.x + 4 + (selected and 1 or 0), item.y, 7)
         end
-        print_(str, x0 + 11 + (selected and 1 or 0), y, 7)
-        y = y + BASE_TEXT_HEIGHT + _get_menu_line_spacing(   )
+        print_(str, item.x + 11 + (selected and 1 or 0), item.y, 7)
+        y = y + itemh
     end
 end
 

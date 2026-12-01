@@ -26,3 +26,7 @@ function love.wheelmoved(x, y)
     pico8.wheelmoved(x, y)
 end
 
+function love.gamepadpressed(joystick, button)
+    pico8.gamepadpressed(joystick, button)
+end
+

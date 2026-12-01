@@ -30,6 +30,7 @@ function pico8._init()
 	enemies, checker = {}, {}
 	--mouse
 	mx, my = 0, 0
+	mousemoved = false
 
 	--flags
 	solid, breakable, spawnable, lootable, notbulletsolid = 0, 1, 2, 3, 4
@@ -44,12 +45,17 @@ function pico8._init()
 	-- zep:
 	trainpal = split "8,2,11,3,7,13,12,13,10,9,0,2,8,2"
 
-	pal_n, menu = 1, "main"
+	pal_n, menu = 1, "title"
 
 	actors = {}
 	init_enemies()
 
-	number_of_players = 2
+	inputmodes = {
+		"k", -- P1 // "k"=keyboard+mouse, "c"=controller
+		"k", -- P2 // "k"=keyboard+mouse, "c"=controller
+	}
+
+	number_of_players = 1
 	players = {}
 	for i=1, number_of_players do
 		local p = init_player(i, 111)
@@ -95,9 +101,9 @@ function pico8._init()
 	if s == "-"
 		or s == ""
 		or s == nil then
-		menu = "main"
+		set_menu("title")
 	else
-		menu = "game"
+		set_menu("game")
 		birdchoice = tonum(stat(6))
 		begin_game()
 	end
@@ -128,10 +134,11 @@ function pico8._update60()
 		init_enemies()
 	end
 
+	weelcount = weelcount - 1
 	grasstile()
 	if (win) then wintimer = wintimer + 1 end
 	if wintimer == 180 then
-		menu = "win"
+		set_menu("win")
 		set_stats()
 	end
 	--if(wintimer==180)sfx(46)
@@ -230,7 +237,7 @@ function pico8._draw()
 	end
 
 	
-	if (menu ~= "main") then 
+	if (menu ~= "main" and menu ~= "title") then 
 		for p in all(players) do
 			draw_player_ui(p)
 		end
@@ -599,7 +606,7 @@ function player_update(player)
 		sfx(34)
 		music(-1, 300)
 
-		menu = "death"
+		set_menu("death")
 		shake = shake + 9
 		burst_ptc(player.x + 4, player.y + 4, 7)
 
@@ -1227,7 +1234,7 @@ function update_bullet(b)
 							if e.spr == 1 then
 								shake = shake + 10
 								boss_pos = { e.x, e.y, e.flip }
-								menu = "bossdeath"
+								set_menu("bossdeath")
 							end
 						else --animation explosion
 							killbarelle(e)
@@ -1383,8 +1390,11 @@ end
 --mouse
 function mouse_x_y()
 	poke(0x5f2d, 1)
-	mx = stat(32) + flr(camx)
-	my = stat(33)
+	local newmx = stat(32) 
+	local newmy = stat(33) 
+	mousemoved = (newmx ~= mx) or (newmy ~= my)
+	mx = newmx + flr(camx)
+	my = newmy
 	local s = stat(34)
 	lmb = bit.band(s, 1) > 0
 	rmb = bit.band(s, 2) > 0
@@ -2012,7 +2022,6 @@ function drawgrass()
 end
 
 function draw_weel()
-	weelcount = weelcount - 1
 	if (weelcount < 1) then
 		weelflip = not weelflip
 		weelcount = weelframe
@@ -2031,11 +2040,20 @@ end
 --menus
 function init_menus()
 	menus = {}
+	menus.title = make_title_menu()
 	menus.main = make_main_menu()
 	menus.death = make_death_menu(false)
 	menus.bossdeath = make_boss_death()
 	menus.win = make_death_menu(true)
 end
+
+function set_menu(m)
+	menu = m
+	if menus[menu] and menus[menu].enter then
+		menus[menu].enter(menus[menu])
+	end
+end
+
 
 --[[
 function draw_bar(t,x,y,w,w2,c,c2)
@@ -2060,7 +2078,7 @@ function make_boss_death()
 			m.timer = m.timer - 3
 
 			if m.timer < 0 then
-				menu = "game"
+				set_menu("game")
 				win = true
 				shake = shake + 40
 				sfx(48)
@@ -2091,20 +2109,199 @@ function make_boss_death()
 	return m
 end
 
+
+------
+
+function make_title_menu()
+	--this code could be better
+	local m = {
+		enter = function(_m)
+			_m.sel = -1
+			_m.itemox = 64
+			_m.itemovx = 0
+			_m.selenabled = true
+		end,
+		update = update_title_menu,
+		draw = draw_title_menu,
+
+		sel = -1,
+		selenabled = true,
+		itemox = 64,
+		itemovx = 0,
+		nextmenu = "",
+
+	}
+	m.buttons = {}
+
+	local function new_btn(t)
+		return {
+			n = #m.buttons + 1,
+
+			x = t.x,
+			y = t.y,
+			w = 0,
+			h = 0,
+
+			oy = 0,
+			col = 7,
+			ocol = 1,
+
+			text = "   "..t.text,
+			icon = t.icon,
+			active = false,
+			
+			onclick = t.onclick or function()end
+		}
+	end
+
+	local btndata = {
+		{"{menu_solo}", 142, function() 
+			m.selenabled = false
+			m.nextmenu = "main"
+		end},
+		{"{menu_coop}", 143, function()
+			m.selenabled = false
+			m.nextmenu = "main"
+			_set_menu("choose_coop")
+		end},
+		{"{menu_options}", 158, function() _set_menu("options") end},
+		{"{menu_quit}", 159, function() _set_menu("quit_confirm") end},
+	}
+	for i=1, 4 do
+		add(m.buttons, new_btn{
+			x = 64,
+			y = 52 + i*12,
+			text = btndata[i][1],
+			onclick = btndata[i][3],
+			icon = btndata[i][2],
+		})
+	end
+	return m
+end
+
+-- this is copy pasted from update_main_menu. yes it is ugly. whatever. fuck it. change it later if needed
+function update_title_menu(m)
+	if m.selenabled then
+		m.itemox = lerp(m.itemox, 0, 0.1)
+		if abs(m.itemox) <= 0.5 then
+			m.itemox = 0
+		end
+
+
+		local clicked = -1
+		local newsel = m.sel
+		if newsel == -1 then
+			newsel = 1
+		end
+
+		--update buttons
+		for k = 1, #m.buttons do
+			local i = m.buttons[k]
+
+			i.x = 64 - get_text_width(i.text) / 2
+			i.w = get_text_width(i.text)
+			i.h = get_text_height(i.text)
+
+			--on hover
+			if mousemoved and touches_rect(mx, my, i.x, i.y, i.x + i.w - 1, i.y + i.h - TEXT_Y_PRINT_OFFSET - 1) then
+				newsel = k
+				
+				-- on click
+				if lmb then
+					clicked = i.n
+				end
+			else
+			end --if
+		end --for
+
+		--buttons
+		for n = 0, 3 do
+			if (btnp(BTN_UP, n)) then newsel = m.sel - 1 end
+			if (btnp(BTN_DOWN, n)) then newsel = m.sel + 1 end
+			if (btnp(BTN_X, n) or btnp(BTN_O, n)) then clicked = m.sel end
+		end
+
+		newsel = ((newsel-1) % (#m.buttons) + 1)
+		if newsel ~= m.sel then
+			local olditem = m.buttons[m.sel]
+			local newitem = m.buttons[newsel]
+			newitem.col = 1
+			newitem.ocol = 7
+			newitem.oy = 2
+
+			sfx(43)
+
+			m.has_active = true
+			m.sel = newitem.n
+			newitem.active = true
+			
+			if olditem then
+				olditem.active = false
+				olditem.col = 7
+				olditem.ocol = 1
+				olditem.oy = 0
+			end
+		end
+		m.sel = newsel
+
+		if clicked ~= -1 then
+			if m.buttons[m.sel] then
+				m.buttons[m.sel].onclick()
+			end
+		end
+	else
+		m.itemovx = m.itemovx + 0.5
+		m.itemox = m.itemox + m.itemovx
+
+		if m.itemox > 75 then
+			set_menu(m.nextmenu)
+		end
+	end
+end
+
+function draw_title_menu(m)
+	palt(0, false)
+
+	draw_logo(44, 8 - m.itemox)
+	
+	--player selection
+	palt(0, false)
+	for k = 1, #m.buttons do
+		i = m.buttons[k]
+
+		local ox = abs(m.itemox) * (k%2 == 0 and 1 or -1)
+
+		palt(0, true)
+		pal(7, i.col)
+		ospr(i.icon, flr(i.x + ox), i.y-i.oy - 2, 1)
+		pal()
+		oprint(i.text,
+			flr(i.x + ox),
+			i.y - i.oy,
+			i.col, i.ocol
+		)
+	end
+	palt()
+	oy = abs(oy)
+end
+
+
 ------
 
 function make_main_menu()
 	--this code could be better
 	local m = {
+		enter = enter_main_menu,
 		update = update_main_menu,
 		draw = draw_main_menu,
 
 		sel = 0,
-		done = false,
-		ui_oy = 0,
+		state = "enter",
+		ui_oy = 40,
 		ui_dy = 0,
 
 		has_active = false,
+		nextmenu = "",
 	}
 	m.buttons = {}
 
@@ -2156,23 +2353,43 @@ function make_main_menu()
 	end
 
 	-------
+	-- random
 	m.buttons[0] = make_btn("0,124,39,114,91,9,9,random")
 
-	m.buttons[13] = make_btn("13,111,39,2,2,9,9,")
+	-- back
+	m.buttons[13] = make_btn("13,157,39,2,2,9,9,")
+	-- info
+	m.buttons[14] = make_btn("14,111,39,14,2,9,9,")
 
 	return m
+end
+
+function enter_main_menu(m)
+	m.sel = 0
+	m.state = "enter"
+	m.ui_oy = 64
+	m.ui_dy = 0
+	m.nextmenu = ""
 end
 
 function update_main_menu(m)
 	local selection = 1000
 
-	if not m.done then
+	if m.state == "enter" then
+		--animation
+		m.ui_oy = lerp(m.ui_oy, 0, 0.1)
+		if abs(m.ui_oy) < 0.5 then
+			m.ui_oy = 0
+			m.state = "select"
+		end
+
+	elseif m.state == "select" then
 		--update buttons
 		for k = 0, #m.buttons do
 			local i = m.buttons[k]
 
 			--on hover
-			if touches_rect(mx, my, i.x, i.y,
+			if mousemoved and touches_rect(mx, my, i.x, i.y,
 					i.x + i.w - 1, i.y + i.h - 1) then
 				i.col = 7
 				i.oy = 2
@@ -2198,12 +2415,20 @@ function update_main_menu(m)
 			if (btnp() > 0) then sfx(43) end
 			if (btnp(BTN_LEFT, n)) then m.sel = m.sel - 1 end
 			if (btnp(BTN_RIGHT, n)) then m.sel = m.sel + 1 end
-			if (btnp(BTN_UP, n)) then m.sel = (m.sel == 0) and 13 or 0 end
-			if (btnp(BTN_DOWN, n)) then m.sel = 1 end
+			if (btnp(BTN_UP, n)) then 
+				if m.sel == 0 then
+					m.sel = 13
+				else
+					m.sel = 0 
+				end
+			end
+			if (btnp(BTN_DOWN, n)) then 
+				m.sel = 1 
+			end
 			if (btnp(BTN_X, n) or btnp(BTN_O, n)) then selection = m.sel end
 		end
 
-		m.sel = m.sel % 14
+		m.sel = m.sel % 15
 		local b = m.buttons[m.sel]
 		b.active = true
 		m.has_active = true
@@ -2212,8 +2437,13 @@ function update_main_menu(m)
 
 		-- run selection
 		if selection <= 12 then
-			m.done = true
+			m.state = "exit"
+			m.nextmenu = "game" 
 		elseif selection == 13 then
+			m.state = "exit"
+			m.nextmenu = "title" 
+
+		elseif selection == 14 then
 			hardmodetimer = hardmodetimer + 1
 		else
 			hardmodetimer = 0
@@ -2225,8 +2455,10 @@ function update_main_menu(m)
 
 		if m.ui_dy > 5 then
 			birdchoice = m.sel
-			menu = "game"
-			begin_game()
+			set_menu(m.nextmenu)
+			if m.nextmenu == "game" then
+				begin_game()
+			end
 			return
 		end
 	end
@@ -2237,7 +2469,7 @@ function draw_main_menu(m)
 
 	palt(0, false)
 
-	draw_logo(44, 8 - oy)
+	-- draw_logo(44, 8 - oy)
 
 	-- buttons
 	local sel = m.buttons[m.sel]
@@ -2264,7 +2496,7 @@ function draw_main_menu(m)
 		i = m.buttons[k]
 
 		oy = abs(oy)
-		if (k == 13) then oy = -oy end
+		if (k >= 13) then oy = -oy end
 
 		rectfill(i.x,
 			i.y - i.oy + oy,
@@ -2276,7 +2508,7 @@ function draw_main_menu(m)
 			i.y + 1 - i.oy + oy,
 			1, i.sh)
 
-		if i.n == 13 and i.active then
+		if i.n == 14 and i.active then
 			-- disgusting code. whatever
 			local str_names = {"nINESLICED", "yOLWOOCLE", "gOUSPOURD", "nOTGOYOME", "sIMON t.", "V" .. VERSION}
 			local str_roles = {"", "{credits_code},{credits_art}", "{credits_code}", "{credits_code}", "{credits_music}", ""}
@@ -2298,6 +2530,8 @@ function draw_main_menu(m)
 end
 
 function draw_logo(x, y)
+	y = flr(y)
+
 	palt()
 	spr(144, x, y, 6, 4)
 	

@@ -25,23 +25,23 @@ BTN_COUNT = 6
 BTN_PAUSE = -1
 
 DEFAULT_BTN_MAP = {
-    [-1] = {"Kescape", "Kp", "Kreturn"},
+    [-1] = {"Kescape", "Kp", "Kreturn", "Cback", "Cstart"},
 
     -- Player 1
-    [0] = {"Kleft"},
-    [1] = {"Kright"},
-    [2] = {"Kup"},
-    [3] = {"Kdown"},
-    [4] = {"Kz", "Kc", "Kn", "Mmouse2"},
-    [5] = {"Kx", "Kv", "Km", "Mmouse1"},
+    [0] = {"Ka", "Cdpleft"},
+    [1] = {"Kd", "Cdpright"},
+    [2] = {"Kw", "Cdpup"},
+    [3] = {"Ks", "Cdpdown"},
+    [4] = {"Kz", "Kc", "Kn", "Mmouse2", "Ca", "Cy"},
+    [5] = {"Kx", "Kv", "Km", "Mmouse1", "Cb", "Cx"},
     
     -- Player 2
-    [6] = {"Ks"},
-    [7] = {"Kf"},
-    [8] = {"Ke"},
-    [9] = {"Kd"},
-    [10] = {"Ktab"},
-    [11] = {"Kq"},
+    [6] = {"Kleft",  "Cdpleft"},
+    [7] = {"Kright", "Cdpright"},
+    [8] = {"Kup",    "Cdpup"},
+    [9] = {"Kdown",  "Cdpdown"},
+    [10] = {"Kk", "Ca", "Cy"},
+    [11] = {"Kl", "Cb", "Cx"},
 }
 
 MAX_BTN_MAP_ENTRY_SIZE = 4
@@ -246,6 +246,38 @@ KEY_TO_DISPLAY_STRING = {
 	["Mwheeldown"] = "[mw⬇]",
 
 	["Cunknown"] = "(¿¿)",
+
+	["Ca"] = "(a)",
+	["Cb"] = "(b)",
+	["Cx"] = "(x)",
+	["Cy"] = "(y)",
+	["Cback"] = "(↩)",
+	["Cguide"] = "(⌂)",
+	["Cstart"] = "(↪)",
+	["Cleftstick"] = "(🕜)",
+	["Crightstick"] = "(🕝)",
+	["Cleftshoulder"] = "(lb)",
+	["Crightshoulder"] = "(rb)",
+	["Cdpleft"] = "(⏪)",
+	["Cdpright"] = "(⏩)",
+	["Cdpup"] = "(⏫)",
+	["Cdpdown"] = "(⏬)",
+	["Cpaddle1"] = "(pdl1)",
+	["Cpaddle2"] = "(pdl2)",
+	["Cpaddle3"] = "(pdl3)",
+	["Cpaddle4"] = "(pdl4)",
+	["Ctouchpad"] = "(touchpad)",
+	["Cleftxneg"] = "(🕐⬅)",
+	["Cleftxpos"] = "(🕐➡)",
+	["Cleftyneg"] = "(🕐⬆)",
+	["Cleftypos"] = "(🕐⬇)",
+	["Crightxpos"] = "(🕑⬅)",
+	["Crightxneg"] = "(🕑➡)",
+	["Crightypos"] = "(🕑⬆)",
+	["Crightyneg"] = "(🕑⬇)",
+	["Ctriggerleft"] = "(lt)",
+	["Ctriggerright"] = "(rt)",
+
 	["Ca_XB"] = "(a)",
 	["Cb_XB"] = "(b)",
 	["Cx_XB"] = "(x)",

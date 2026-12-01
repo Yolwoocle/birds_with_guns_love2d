@@ -28,6 +28,7 @@ return {
     menu_language = "言語",
     menu_controls = "操作",
     menu_quit = "終了",
+    menu_quit_confirm = "終了",
 
     menu_sound = "音声",
     menu_volume = "音量",
