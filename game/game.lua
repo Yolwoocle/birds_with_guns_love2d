@@ -32,6 +32,8 @@ function pico8._init()
 	mx, my = 0, 0
 	mousemoved = false
 
+	max_players = 2
+
 	--flags
 	solid, breakable, spawnable, lootable, notbulletsolid = 0, 1, 2, 3, 4
 
@@ -50,17 +52,10 @@ function pico8._init()
 	actors = {}
 	init_enemies()
 
-	inputmodes = {
-		"k", -- P1 // "k"=keyboard+mouse, "c"=controller
-		"k", -- P2 // "k"=keyboard+mouse, "c"=controller
-	}
+	init_users()
 
 	number_of_players = 1
 	players = {}
-	for i=1, number_of_players do
-		local p = init_player(i, 111)
-		add(players, p)
-	end
 
 	init_ptc()
 	wl, diffi = 4, 20
@@ -257,6 +252,17 @@ function pico8._draw()
 end
 
 ----------
+function init_users()
+	users={}
+	for n=1, max_players do
+		add(users,{
+			n = n,
+			input_type = "k", -- k=keyboard, c=controller
+			joystick = nil,
+		})
+	end
+end
+
 function set_stats()
 	stats.time = flr(
 		(time() - stats.time) * 10) / 10
@@ -2133,6 +2139,7 @@ function make_title_menu()
 	}
 	m.buttons = {}
 
+
 	local function new_btn(t)
 		return {
 			n = #m.buttons + 1,
@@ -2158,11 +2165,13 @@ function make_title_menu()
 		{"{menu_solo}", 142, function() 
 			m.selenabled = false
 			m.nextmenu = "main"
+			number_of_players = 1
 		end},
 		{"{menu_coop}", 143, function()
 			m.selenabled = false
 			m.nextmenu = "main"
 			_set_menu("choose_coop")
+			number_of_players = 2
 		end},
 		{"{menu_options}", 158, function() _set_menu("options") end},
 		{"{menu_quit}", 159, function() _set_menu("quit_confirm") end},

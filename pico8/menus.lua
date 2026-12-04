@@ -77,14 +77,15 @@ function __menu_back()
     _set_menu(menu, {is_back = true})
 end
 
-function __reset_menus()
-    local function on_click_callback(callback)
-        return function(bitfield)
-            if bit.band(bit.lshift(1, BTN_O), bitfield) > 0 then
-                callback(bitfield)
-            end
+function on_click_callback(callback)
+    return function(bitfield)
+        if bit.band(bit.lshift(1, BTN_O), bitfield) > 0 then
+            callback(bitfield)
         end
     end
+end
+
+function __reset_menus()
     local function toggle_labeller(label, option_name)
         return function()
             return label .. ":" .. (Options:get(option_name) and "{menu_on}" or "{menu_off}")
@@ -114,6 +115,30 @@ function __reset_menus()
             if right then
                 Options:set(option_name, mid(Options:get(option_name) + 1 / steps, 0, 1))
             end
+        end
+    end
+
+    
+    local function enum_labeller(label, option_name, values)
+        return function()
+            local v = Options:get(option_name)
+            local txt = values[v] or ""
+            return label .. ": " .. txt .. ""
+        end
+    end
+    local function enum_setter(option_name, max_values)
+        return function(bitfield)
+            local left = bit.band(1, bitfield) > 0
+            local right = (bit.band(2, bitfield) > 0) or (bit.band(bit.lshift(1, BTN_O), bitfield) > 0)
+            local v = Options:get(option_name)
+            if left then
+                v = v-1
+            end
+            if right then
+                v = v+1
+            end
+            v = (v-1) % max_values + 1
+            Options:set(option_name, v)
         end
     end
 
@@ -150,7 +175,6 @@ function __reset_menus()
 
     local function controls_setter(button_code, inputtype)
         return on_click_callback(function()
-            print("STARTSTANDBY")
             __start_input_standby(button_code, inputtype)
         end)
     end
@@ -166,6 +190,7 @@ function __reset_menus()
         controls_c_p1 = _new_menu(),
         controls_c_p2 = _new_menu(),
         choose_coop = _new_menu(),
+        connect_gamepad = _new_menu(),
     }
 
     -- Pause
@@ -180,9 +205,6 @@ function __reset_menus()
     end))
     menuitem(4, "{menu_quit}", on_click_callback(function()
         _set_menu("quit_confirm")
-    end))
-    menuitem(5, "{menu_quit}", on_click_callback(function()
-        _set_menu("choose_coop")
     end))
 
     -- Quit confirm
@@ -299,59 +321,73 @@ function __reset_menus()
             __menu_back()
         end))
 
-        -- TODO [[
-            menuitem({"controls_c_p"..tostring(n), 2}, 
-            toggle_labeller("{input_left_stick}", ""), 
-            toggle_setter(BTN_LEFT + 6*(n-1), "C")
+        menuitem({"controls_c_p"..tostring(n), 2}, 
+            toggle_labeller("{input_invert_stick}", "p"..tostring(n).."_invert_stick"),
+            toggle_setter("p"..tostring(n).."_invert_stick")
         )
-        menuitem({"controls_c_p"..tostring(n), 3}, 
-            toggle_labeller("{input_right_stick}", BTN_LEFT + 6*(n-1), "C"), 
-            toggle_setter(BTN_LEFT + 6*(n-1), "C")
-        )
-        --]]
 
-        menuitem({"controls_c_p"..tostring(n), 4}, 
+        menuitem({"controls_c_p"..tostring(n), 3}, 
             controls_labeller("{action_left}", BTN_LEFT + 6*(n-1), "C"), 
             controls_setter(BTN_LEFT + 6*(n-1), "C")
         )
-        menuitem({"controls_c_p"..tostring(n), 5},  
+        menuitem({"controls_c_p"..tostring(n), 4},  
             controls_labeller("{action_right}", BTN_RIGHT + 6*(n-1), "C"), 
             controls_setter(BTN_RIGHT + 6*(n-1), "C")
         )
-        menuitem({"controls_c_p"..tostring(n), 6},  
+        menuitem({"controls_c_p"..tostring(n), 5},  
             controls_labeller("{action_up}", BTN_UP + 6*(n-1), "C"), 
             controls_setter(BTN_UP + 6*(n-1), "C")
         )
-        menuitem({"controls_c_p"..tostring(n), 7},  
+        menuitem({"controls_c_p"..tostring(n), 6},  
             controls_labeller("{action_down}", BTN_DOWN + 6*(n-1), "C"), 
             controls_setter(BTN_DOWN + 6*(n-1), "C")
         )
-        menuitem({"controls_c_p"..tostring(n), 8},  
+        menuitem({"controls_c_p"..tostring(n), 7},  
             controls_labeller("{action_shoot}", BTN_X + 6*(n-1), "C"), 
             controls_setter(BTN_X + 6*(n-1), "C")
         )
-        menuitem({"controls_c_p"..tostring(n), 9},  
+        menuitem({"controls_c_p"..tostring(n), 8},  
             controls_labeller("{action_weapon}", BTN_O + 6*(n-1), "C"), 
             controls_setter(BTN_O + 6*(n-1), "C")
         )
     end 
-    
-    -- Choose co-op
+
+	-- Choose co-op
     menuitem({ "choose_coop", 1 }, "{menu_back}", on_click_callback(function()
         __menu_back()
     end))
     menuitem({"choose_coop", 2}, "{menu_input_mode_split_keyboard}", on_click_callback(function()
         __menu_back()
-        -- _set_menu("")
+        if users and users[1] then  users[1].input_type = "k"  end
+        if users and users[2] then  users[2].input_type = "k"  end
     end))
     menuitem({"choose_coop", 3}, "p1 {menu_input_mode_keyboard} + p2 {menu_input_mode_gamepad}", on_click_callback(function()
         __menu_back()
-        -- _set_menu("")
+        if users and users[1] then  users[1].input_type = "k"  end
+        if users and users[2] then  users[2].input_type = "c"  end
     end))
     menuitem({"choose_coop", 4}, "p1 {menu_input_mode_gamepad} + p2 {menu_input_mode_gamepad}", on_click_callback(function()
-        __menu_back()
-        -- _set_menu("")
+        _set_menu("connect_gamepad")
+        if users and users[1] then  users[1].input_type = "c"  end
+        if users and users[2] then  users[2].input_type = "c"  end
     end))
+
+    -- Connect Gamepads
+    
+    local function connect_gamepad_labeller(player_n)
+        return function()
+            if users then
+                return tostring(users[player_n].joystick)
+            end
+            return ""
+        end
+    end
+    for n=1, 2 do
+        menuitem({"connect_gamepad", n},  
+            connect_gamepad_labeller(n), 
+            function(bitfield) end
+        )
+    end
 end
 
 local function _click_item()
@@ -427,10 +463,14 @@ local function _update_item_pos()
 end
 
 function _update_menu_mouse(dt)
-    local mx, my = stat(32), stat(33)
+    if not __menu_mouse_enabled then
+        return
+    end
     if __is_in_input_standby then
         return
     end
+    
+    local mx, my = stat(32), stat(33)
 
     if mx ~= __last_mx or my ~= __last_my then
         for i=1, #__current_menu.items do
@@ -447,9 +487,7 @@ end
 
 function _update_menus(dt)
     if __current_menu then
-        if __menu_mouse_enabled then
-            _update_menu_mouse(dt)
-        end
+        _update_menu_mouse(dt)
 
         if btnp(BTN_UP) then
             __current_selection_index = mod1(__current_selection_index - 1, #__current_menu.items)
@@ -573,7 +611,11 @@ function menuitem(index, label, callback)
         menu_name = index[1]
         i = index[2]
     end
-    assert(__menus[menu_name], "Menu '" .. tostr(menu_name) .. "' doesn't exist")
+    if not __menus[menu_name] then
+        print("CREATE ", menu_name)
+        __menus[menu_name] = _new_menu()
+    end
+    -- assert(__menus[menu_name], "Menu '" .. tostr(menu_name) .. "' doesn't exist")
 
     if type(i) == "number" then
         table.insert(__menus[menu_name].items, i, _new_menu_item(

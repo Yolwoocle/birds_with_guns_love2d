@@ -26,8 +26,8 @@ return {
     menu_input_mode_split_keyboard = "split keyboard",
     menu_input_mode_gamepad = "gamepad",
 
-    input_left_stick = "left stick",
-    input_right_stick = "right stick",
+    input_invert_stick = "invert sticks",
+    input_stick_sensitivity = "sensitivity",
 
     menu_on = "on",
     menu_off = "off",

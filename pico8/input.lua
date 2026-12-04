@@ -26,7 +26,6 @@ function _init_input()
 
     __btn_map = Files:read_config_file("btn_map.txt", DEFAULT_BTN_MAP)
     __btn_map["$version"] = nil
-    print_table(__btn_map)
     
     __reset_input_state()
     
@@ -34,7 +33,9 @@ function _init_input()
 
     __is_in_input_standby = false 
     __decativate_standby_on_next_frame = false
-    __standby_button_code = nil
+    __standby_button_code = nil7
+    
+    __joystick_assignations = {}
 end
 
 function __reset_input_state()
@@ -130,6 +131,30 @@ function __last_update_input()
     end
 end
 
+function _check_joystick(btn_id)
+    -- TODO
+    local playern = flr(btn_id / BTN_COUNT)
+    local def_joy = __joystick_assignations[playern]
+    local joysticks = {def_joy}
+    if not def_joy then
+        joysticks = love.joystick.getJoysticks()
+    end
+    
+    for joy in pairs(joysticks) do
+        local ang1 = atan2()
+        local ang2 = atan2()
+        if btn_id == BTN_LEFT then
+            
+        elseif btn_id == BTN_RIGHT then
+            
+        elseif btn_id == BTN_UP then
+            
+        elseif btn_id == BTN_DOWN then
+            
+        end
+    end
+end
+
 function __is_btn_down(btn_id)
     if __is_in_input_standby or __standby_input_frames > 0 then
         return false
@@ -139,6 +164,9 @@ function __is_btn_down(btn_id)
     if not keys then
         return false
     end
+
+    -- check joystick (hardcoded)
+    local pressed = _check_joystick(btn_id)
 
     for _, key in pairs(keys) do
         local key_type = sub(key, 1, 1)
